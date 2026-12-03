@@ -126,21 +126,23 @@ def complete_coeffs(beta, nu, k):
     '''
     Returns coefficients l_t from Complete Staggered Rollout
 
-    TODO: fix documentation lol
     n (int): size of population
-    K (numpy array): total number of individuals treated by each timestep
-    TODO: change from nu to n?
+    k (int): marginal number of individuals treated by the end of stage 2
+    nu (int): number of units selected in the first stage
     '''
 
     ### Initialize ###
     L = np.zeros(beta+1)             # for the coefficients L_t
 
-    for t in range(beta+1):
-        left = np.divide(np.multiply(np.ones(beta), beta*nu) - np.multiply(np.concatenate((np.arange(t), np.arange(t + 1, beta+1))), k), 
-                         t*k - np.multiply(np.concatenate((np.arange(t), np.arange(t + 1, beta+1))), k))
-        right = np.divide(np.multiply(np.concatenate((np.arange(t), np.arange(t + 1, beta+1))), -1),
-                          t - np.concatenate((np.arange(t), np.arange(t + 1, beta+1))))
-        L[t] = np.prod(left) - np.prod(right)        
+    if k == 0: # in case the realized k is 0
+        L+= (beta * nu)**beta
+    else:
+        for t in range(beta+1):
+            left = np.divide(np.multiply(np.ones(beta), beta*nu) - np.multiply(np.concatenate((np.arange(t), np.arange(t + 1, beta+1))), k), 
+                            t*k - np.multiply(np.concatenate((np.arange(t), np.arange(t + 1, beta+1))), k))
+            right = np.divide(np.multiply(np.concatenate((np.arange(t), np.arange(t + 1, beta+1))), -1),
+                            t - np.concatenate((np.arange(t), np.arange(t + 1, beta+1))))
+            L[t] = np.prod(left) - np.prod(right)        
     return L
 
 # From AISTATS paper, modified slightly to account for disconnected graph components
