@@ -1,0 +1,15 @@
+11-22-2026realized
+
+Input parameters for simulation:
+{
+    "clusterNum": 1000,
+    "clusterNumBig": 100,
+    "clusterSize": 10,
+    "clusterSizeBig": 100,
+    "n": 10000,
+    "beta": 2,
+    "p": 0.125,
+    "r": 1,
+    "r_graph": 100,
+    "alpha": 0.05
+}
