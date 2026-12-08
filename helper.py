@@ -126,23 +126,45 @@ def complete_coeffs(beta, nu, k):
     '''
     Returns coefficients l_t from Complete Staggered Rollout
 
-    n (int): size of population
-    k (int): marginal number of individuals treated by the end of stage 2
+    beta (int): model degree (=T-1)
+    k (numpy array): total number of individuals treated by end of rollout
     nu (int): number of units selected in the first stage
     '''
 
     ### Initialize ###
     L = np.zeros(beta+1)             # for the coefficients L_t
 
-    if k == 0: # in case the realized k is 0
-        L+= (beta * nu)**beta
+    for t in range(beta+1):
+        left = np.divide(np.multiply(np.ones(beta), beta*nu) - np.multiply(np.concatenate((np.arange(t), np.arange(t + 1, beta+1))), k), 
+                        t*k - np.multiply(np.concatenate((np.arange(t), np.arange(t + 1, beta+1))), k))
+        right = np.divide(np.multiply(np.concatenate((np.arange(t), np.arange(t + 1, beta+1))), -1),
+                        t - np.concatenate((np.arange(t), np.arange(t + 1, beta+1))))
+        L[t] = np.prod(left) - np.prod(right)        
+    return L
+
+# From NeurIPS paper
+def complete_coeffs_realized(beta, nu, K):
+    '''
+    Returns coefficients l_t from Complete Staggered Rollout
+
+    beta (int): model degree
+    nu (int): number of units selected in the first stage
+    K (numpy array): total number of individuals treated in each timestep, shape: (beta+1,)
+    '''
+
+    ### Initialize ###
+    L = np.zeros(beta+1)             # for the coefficients L_t
+    if np.any(K[:-1] == K[1:]):
+        return L # if there is a step when no one new is treated, the Lagrange coeffs are ill-defined so we estimate 0
     else:
-        for t in range(beta+1):
-            left = np.divide(np.multiply(np.ones(beta), beta*nu) - np.multiply(np.concatenate((np.arange(t), np.arange(t + 1, beta+1))), k), 
-                            t*k - np.multiply(np.concatenate((np.arange(t), np.arange(t + 1, beta+1))), k))
-            right = np.divide(np.multiply(np.concatenate((np.arange(t), np.arange(t + 1, beta+1))), -1),
-                            t - np.concatenate((np.arange(t), np.arange(t + 1, beta+1))))
-            L[t] = np.prod(left) - np.prod(right)        
+        for t in range(K.size):
+            n_minusK = nu - K            # [nu-k0, nu-k1, ... , nu-k_beta]
+            kt_minusK = K[t] - K        # [kt-k0, kt-k1, ... , kt-k_beta]
+            minusK = -1*K               # [-k0, -k1, ... , -k_beta]
+            n_minusK[t] = 1; kt_minusK[t] = 1; minusK[t] = 1
+            fraction1 = n_minusK/kt_minusK
+            fraction2 = minusK/kt_minusK
+            L[t] = np.prod(fraction1) - np.prod(fraction2)       
     return L
 
 # From AISTATS paper, modified slightly to account for disconnected graph components
